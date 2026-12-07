@@ -4,6 +4,7 @@ from typing import TypedDict, List, Dict, Any, Optional
 class InvestigationState(TypedDict):
     incident_id: str
     service_id: str
+    repository_url: Optional[str]
     symptoms: str
     investigation_plan: List[str]
     logs_evidence: Dict[str, Any]

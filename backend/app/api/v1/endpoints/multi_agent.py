@@ -52,6 +52,7 @@ async def trigger_swarm_investigation(
     initial_state = {
         "incident_id": incident_id,
         "service_id": incident.service_id,
+        "repository_url": incident.service.repository_url if incident.service else None,
         "symptoms": incident.description,
         "investigation_plan": [],
         "logs_evidence": {},

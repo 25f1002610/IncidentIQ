@@ -30,7 +30,8 @@ class IncidentBase(BaseModel):
 
 
 class IncidentCreate(IncidentBase):
-    pass
+    source_event_id: Optional[str] = Field(default=None, max_length=255)
+    context: Optional[Dict[str, Any]] = None
 
 
 class IncidentUpdate(BaseModel):

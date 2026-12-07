@@ -5,6 +5,7 @@ from app.models.incident import (
     AuditEvent,
     IncidentStatus,
     IncidentSeverity,
+    IncidentContext,
 )
 
 __all__ = [
@@ -14,4 +15,5 @@ __all__ = [
     "AuditEvent",
     "IncidentStatus",
     "IncidentSeverity",
+    "IncidentContext",
 ]

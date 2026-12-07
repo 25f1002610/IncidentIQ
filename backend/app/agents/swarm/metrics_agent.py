@@ -13,7 +13,7 @@ class MetricsAgentNode:
 
     async def __call__(self, state: InvestigationState) -> InvestigationState:
         incident_id = state["incident_id"]
-        metrics_res = await self.tool.execute(incident_id=incident_id)
+        metrics_res = await self.tool.execute(incident_id=incident_id, service_id=state.get("service_id", ""))
 
         anomalies = metrics_res.get("anomalies_detected", [])
         trace_entry = {

@@ -13,7 +13,10 @@ class GitHubAgentNode:
 
     async def __call__(self, state: InvestigationState) -> InvestigationState:
         incident_id = state["incident_id"]
-        github_res = await self.tool.execute(incident_id=incident_id)
+        github_res = await self.tool.execute(
+            incident_id=incident_id,
+            repository_url=state.get("repository_url"),
+        )
 
         commit = github_res.get("commit") or {}
         trace_entry = {

@@ -39,6 +39,7 @@ async def run_evaluation_benchmark() -> dict:
         initial_state = {
             "incident_id": incident_id,
             "service_id": case["service_id"],
+            "repository_url": None,
             "symptoms": case["title"],
             "investigation_plan": [],
             "logs_evidence": {},

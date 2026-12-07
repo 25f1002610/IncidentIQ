@@ -56,7 +56,6 @@ class Incident(Base):
     confidence_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     recommended_remediation: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     remediation_status: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-
     # Timestamps
     detected_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     resolved_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
@@ -65,6 +64,15 @@ class Incident(Base):
     # Relationships
     service: Mapped["Service"] = relationship("Service", back_populates="incidents")
     investigations: Mapped[List["Investigation"]] = relationship("Investigation", back_populates="incident")
+
+
+class IncidentContext(Base):
+    """Structured evidence supplied by an external service at ingest time."""
+    __tablename__ = "incident_context"
+
+    incident_id: Mapped[str] = mapped_column(String(50), ForeignKey("incidents.id"), primary_key=True)
+    payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
 class Investigation(Base):

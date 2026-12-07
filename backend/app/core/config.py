@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8  # 8 days
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
+    INGEST_API_KEY: Optional[str] = None
     
     # Database Settings (Defaults to local SQLite for zero-setup dev, or PostgreSQL when set in env)
     DATABASE_URL: str = "sqlite+aiosqlite:///./incidentiq.db"
@@ -21,6 +22,9 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str = "ollama"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "llama3:8b"
+    GITHUB_TOKEN: Optional[str] = None
+    PROMETHEUS_URL: Optional[str] = None
+    PROMETHEUS_TOKEN: Optional[str] = None
     
     # CORS
     BACKEND_CORS_ORIGINS: List[str] = [

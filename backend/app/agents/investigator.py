@@ -22,8 +22,11 @@ class RootCauseInvestigatorAgent:
 
         # 1. Execute Operational Tools in parallel / sequence
         logs_data = await self.log_tool.execute(incident_id=incident_id)
-        metrics_data = await self.metrics_tool.execute(incident_id=incident_id)
-        github_data = await self.github_tool.execute(incident_id=incident_id)
+        metrics_data = await self.metrics_tool.execute(incident_id=incident_id, service_id=service_id)
+        github_data = await self.github_tool.execute(
+            incident_id=incident_id,
+            repository_url=getattr(incident.service, "repository_url", None),
+        )
         history_data = await self.history_tool.execute(service_id=service_id)
 
         incident_info = {

@@ -1,6 +1,7 @@
 from typing import Any, Dict, List
 from app.tools.base import BaseTool
 from app.api.v1.endpoints.simulator import SIMULATED_TELEMETRY_CACHE
+from app.integrations.prometheus import PrometheusConnector
 
 
 class MetricsTool(BaseTool):
@@ -10,6 +11,9 @@ class MetricsTool(BaseTool):
     async def execute(self, incident_id: str, **kwargs: Any) -> Dict[str, Any]:
         telemetry = SIMULATED_TELEMETRY_CACHE.get(incident_id)
         if not telemetry or "metrics" not in telemetry:
+            live = await PrometheusConnector().collect({"incident_id": incident_id, "service_id": kwargs.get("service_id", "")})
+            if live.get("success"):
+                return live
             return {
                 "success": False,
                 "incident_id": incident_id,

@@ -1,13 +1,15 @@
 import uuid
 from datetime import datetime
 from typing import Optional, List
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Header
+import secrets
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.models import Incident, Service, IncidentStatus, IncidentSeverity
+from app.models import Incident, Service, IncidentStatus, IncidentSeverity, IncidentContext
+from app.core.config import settings
 from app.schemas import (
     IncidentCreate,
     IncidentUpdate,
@@ -18,6 +20,12 @@ from app.schemas import (
 )
 
 router = APIRouter()
+
+
+def verify_ingest_key(api_key: Optional[str] = Header(default=None, alias="X-IncidentIQ-API-Key")):
+    """Require a shared key when configured; keep local development frictionless."""
+    if settings.INGEST_API_KEY and not secrets.compare_digest(api_key or "", settings.INGEST_API_KEY):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid ingestion API key")
 
 
 @router.post("/services", response_model=ServiceRead, status_code=status.HTTP_201_CREATED)
@@ -50,7 +58,8 @@ async def list_services(db: AsyncSession = Depends(get_db)):
 @router.post("/incidents/webhook", response_model=IncidentRead, status_code=status.HTTP_201_CREATED)
 async def ingest_external_incident_webhook(
     incident_in: IncidentCreate,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(verify_ingest_key),
 ):
     """External Webhook Endpoint: Receives real-time exceptions from external microservices."""
     service = await db.get(Service, incident_in.service_id)
@@ -75,6 +84,13 @@ async def ingest_external_incident_webhook(
     )
     db.add(incident)
     await db.commit()
+
+    if incident_in.context or incident_in.source_event_id:
+        payload = dict(incident_in.context or {})
+        if incident_in.source_event_id:
+            payload["source_event_id"] = incident_in.source_event_id
+        db.add(IncidentContext(incident_id=incident_id, payload=payload))
+        await db.commit()
 
     result = await db.execute(
         select(Incident).options(selectinload(Incident.service)).where(Incident.id == incident_id)
